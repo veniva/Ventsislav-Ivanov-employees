@@ -57,6 +57,18 @@ describe('test mapCsvData', () => {
     expect(rowThree['dateTo'].toISOString().slice(0, 10)).toBe(parse('2011-04-27', 'YYYY-MM-DD')!.toISOString().slice(0, 10));
   });
 
+  test('DateFrom can be equal to DateTo', () => {
+    const csvData = `135, 12, 2013-11-01, 2014-01-05
+    218, 10, 2012-05-16, 2012-05-16
+    143, 10, 2009-01-01, NULL`;
+
+    const parsedData = parseCsvData(csvData);
+    
+    expect(parsedData.errors.length).toBe(0);
+    expect(parsedData.projectData.length).toBe(3);
+    expect(parsedData.projectData[1]['empId']).toBe(218);
+  });
+
   describe('handle errors as expected', () => {
     test('skips row with invalid EmpID', () => {
       const csvData = `some, 12, 2013-11-01, 2014-01-05
@@ -108,6 +120,20 @@ describe('test mapCsvData', () => {
       expect(parsedData.errors[0]).toMatch(/NIL/);
       expect(parsedData.projectData.length).toBe(2);
       expect(parsedData.projectData[1]['empId']).toBe(218);
+    });
+
+    test('skips row if DateFrom > DateTo', () => {
+      const csvData = `135, 12, 2013-11-01, 2014-01-05
+      218, 10, 2012-05-16, 2012-05-15
+      143, 10, 2009-01-01, NULL`;
+  
+      const parsedData = parseCsvData(csvData);
+      
+      expect(parsedData.errors.length).toBe(1);
+      expect(parsedData.errors[0]).toMatch(/2012-05-16/);
+      expect(parsedData.errors[0]).toMatch(/2012-05-15/);
+      expect(parsedData.projectData.length).toBe(2);
+      expect(parsedData.projectData[1]['empId']).toBe(143);
     });
   });
 

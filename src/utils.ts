@@ -1,5 +1,5 @@
 import { DateFormats, DateFrom, DateTo, EmpID, ProjectID } from "./config";
-import type { ParsedCsvData, ProjectData, Validation } from "./types";
+import type { EmployeesPairRow, ParsedCsvData, ProjectData, Validation } from "./types";
 import { parse } from "fecha";
 
 /**
@@ -27,6 +27,8 @@ export const dateFromString = (dateStr: string): Date|null => {
  */
 export const validateData = (projectDataRow: any, csvRow: string[]): Validation => {
   const errors = [];
+  let datesAreValid = true;
+
   if (isNaN(projectDataRow.empId)) {
     errors.push(`"EmpID" must be number. Provided value: '${csvRow[EmpID]}'`);
   }
@@ -36,11 +38,18 @@ export const validateData = (projectDataRow: any, csvRow: string[]): Validation 
   }
 
   if (!(projectDataRow.dateFrom instanceof Date)) {
+    datesAreValid = false;
     errors.push(`"DateFrom" must be in valid date format. Provided value: '${csvRow[DateFrom]}'`);
   }
 
   if (!(projectDataRow.dateTo instanceof Date)) {
+    datesAreValid = false;
     errors.push(`"DateTo" must be in valid date format. Provided value: '${csvRow[DateTo]}'`);
+  }
+
+  // also check if `DateTo` is not greater than `DateFrom`
+  if (datesAreValid && projectDataRow.dateFrom.getTime() > projectDataRow.dateTo.getTime()) {
+    errors.push(`"DateFrom" must be before "DateTo": DateFrom='${csvRow[DateFrom]}', DateTo='${csvRow[DateTo]}'`);
   }
 
   return {
