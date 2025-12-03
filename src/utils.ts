@@ -1,47 +1,72 @@
-import { DateFrom, DateTo, EmpID, ProjectID } from "./config";
-import type { ProjectData } from "./types";
+import { DateFormats, DateFrom, DateTo, EmpID, ProjectID } from "./config";
+import type { ParsedCsvData, ProjectData, Validation } from "./types";
 import { parse } from "fecha";
 
 /**
  * Converts the date string into Date object.
  * Compatible with various date formats.
  * 
- * @throws {Error} If it was not possible to parse the date.
- * 
  * @param dateStr 
  */
-export const dateFromString = (dateStr: string): Date => {
-  // We can add more date formats to be tried.
-  // Order matters - formats will be tried in order.
-  const dateFormats = ["YYYY-MM-DD", "MM/DD/YYYY", "DD.MM.YYYY"];
-
-  for (const format of dateFormats) {
+export const dateFromString = (dateStr: string): Date|null => {
+  for (const format of DateFormats) {
     const date = parse(dateStr, format);
     if (date instanceof Date) {
       return date;
     }
   }
 
-  throw new Error(`Incompatible date provided in CSV data: ${dateStr}`);
+  return null;
 };
 
 /**
- * Parses CSV data into array of objects.
+ * Make sure that parsed data is valid and ready for using it.
+ * 
+ * @param projectDataRow An object representing CSV data parsed row
+ * @returns {Validation} If errors are found, `errors` will contain it and `ok` will be `false`
+ */
+export const validateData = (projectDataRow: any, csvRow: string[]): Validation => {
+  const errors = [];
+  if (isNaN(projectDataRow.empId)) {
+    errors.push(`"EmpID" must be number. Provided value: '${csvRow[EmpID]}'`);
+  }
+
+  if (isNaN(projectDataRow.projectId)) {
+    errors.push(`"ProjectID" must be number. Provided value: '${csvRow[ProjectID]}'`);
+  }
+
+  if (!(projectDataRow.dateFrom instanceof Date)) {
+    errors.push(`"DateFrom" must be in valid date format. Provided value: '${csvRow[DateFrom]}'`);
+  }
+
+  if (!(projectDataRow.dateTo instanceof Date)) {
+    errors.push(`"DateTo" must be in valid date format. Provided value: '${csvRow[DateTo]}'`);
+  }
+
+  return {
+    ok: errors.length === 0,
+    errors
+  };
+};
+
+/**
+ * Parses CSV data into array of objects. Rows containing invalid data will be skipped, with the rest of the rows processed.
  * 
  * @param csvData 
- * @returns If sucessfully parsed returns `array` of objects or `empty array`. If error occurred returns `null`.
+ * @returns {ParsedCsvData} If sucessfully parsed populates the `projectData` with `array` of objects or `empty array`. 
+ * If there are errors, `errors` array will contain them.
  * 
- * @throws
+ * @throws {Error} If it was not possible to parse the date.
  */
-export const parseCsvData = (rawData: string): ProjectData[] => {
+export const parseCsvData = (rawData: string): ParsedCsvData => {
   const csvRowData = rawData.split(/\r\n|\n/);
   const projectData: ProjectData[] = [];
+  const errors = [];
 
-  for(const csvRowStr of csvRowData) {
+  for(let i = 0; i < csvRowData.length; i++) {
+    const csvRowStr = csvRowData[i];
     const csvRow = csvRowStr.split(',').map(i => i.trim());
-    let projectDataRow: ProjectData|null = null;
-
-    projectDataRow = {
+    let projectDataRow = {
       empId: parseInt(csvRow[EmpID]),
       projectId: parseInt(csvRow[ProjectID]),
       dateFrom: dateFromString(csvRow[DateFrom]),
@@ -49,12 +74,19 @@ export const parseCsvData = (rawData: string): ProjectData[] => {
     };
 
     // validate
-    
+    const validation = validateData(projectDataRow, csvRow);
+    if (!validation.ok) {
+      errors.push(`There were one or more errors on line ${i+1}: ${validation.errors.join(', ')}`);
+      continue;
+    }
 
-    projectData.push(projectDataRow);
+    projectData.push(projectDataRow as ProjectData);
   }
 
-  return projectData;
+  return {
+    projectData,
+    errors
+  };
 };
 
 export const calcLongestEmp = () => {
