@@ -1,3 +1,14 @@
+# Test Task: Pair of employees who have worked together
+
+## Implementation details
+
+I have followed the provided requirements. Here are implemetation decisions on the app logic added by myself:
+- empty table csv rows are ignored
+- if there are csv rows that contain invalid data, those will be ignored, error will be shown and the rest of the rows will be calculated.
+- The total of all worked days on common project for the particular employee pair are also displayed on the last row of the table.
+
+
+
 # React + TypeScript + Vite
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
