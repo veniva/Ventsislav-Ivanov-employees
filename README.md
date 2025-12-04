@@ -1,5 +1,9 @@
 # Test Task: Pair of employees who have worked together
 
+## How to install & run
+- Clone locally and run `npm ci`
+- Run in dev mode: `npm run dev`
+
 ## Implementation details
 
 I have followed the provided requirements. Here are implemetation decisions on the app logic added by myself:
