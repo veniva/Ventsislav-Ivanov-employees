@@ -74,8 +74,10 @@ export const parseCsvData = (rawData: string): ParsedCsvData => {
 
   for(let i = 0; i < csvRowData.length; i++) {
     const csvRowStr = csvRowData[i];
+    if(!csvRowStr.length) continue; // skip any empty rows
+    
     const csvRow = csvRowStr.split(',').map(i => i.trim());
-    let projectDataRow = {
+    const projectDataRow = {
       empId: parseInt(csvRow[EmpID]),
       projectId: parseInt(csvRow[ProjectID]),
       dateFrom: dateFromString(csvRow[DateFrom]),

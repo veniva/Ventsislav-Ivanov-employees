@@ -188,6 +188,22 @@ describe('test mapCsvData', () => {
   });
 
   describe('test groupByProject', () => {
+    
+    test('groups correctly and count days', () => {
+      const csvData = 
+       `143, 12, 2013-11-01, 2014-01-05
+        218, 10, 2012-05-16, 2012-05-18
+        143, 10, 2012-05-10, 2012-05-30
+        220, 12, 2019-01-10, 2019-05-30
+        097, 10, 2012-05-10, 2012-05-30
+        143, 10, 2012-08-01, 2012-08-09
+        097, 10, 2012-08-01, 2012-08-09
+        218, 10, 2012-08-02, 2012-08-06`;
+      
+      const groupedData = groupByProject(parseCsvData(csvData).projectData);
+      expect(groupedData['10'].length).toBe(6);
+    });
+
     test('groups correctly and count days', () => {
       const csvData = 
       `143, 12, 2013-11-01, 2014-01-05
@@ -310,6 +326,26 @@ describe('test mapCsvData', () => {
         id2: 218,
         days: 2,
         projects: {10: 2}
+      });
+    });
+
+    test('find longest pair non consecutive data', () => {
+      const csvData = 
+      `143, 12, 2013-11-01, 2014-01-05
+       218, 10, 2012-05-16, 2012-05-18
+       143, 10, 2012-05-10, 2012-05-30
+       097, 10, 2012-05-10, 2012-05-30
+       143, 10, 2012-08-01, 2012-08-09
+       097, 10, 2012-08-01, 2012-08-09
+       218, 10, 2012-08-02, 2012-08-06`;
+
+      const pair = calcLongestCommonWorkPair(parseCsvData(csvData).projectData);
+
+      expect(pair).toEqual({
+        id1: 143,
+        id2: 97,
+        days: 28,
+        projects: {10: 28}
       });
     });
   });
