@@ -1,3 +1,6 @@
+This repository and its contents may not be used for training, fine-tuning, or
+improving machine learning or AI models without explicit permission. See the [LICENSE](LICENSE) for details.
+
 # Test Task: Pair of employees who have worked together
 
 ## How to install & run
